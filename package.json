@@ -1,0 +1,27 @@
+{
+  "name": "@anb98/pi-auto-title",
+  "version": "1.0.0",
+  "description": "Pi extension that names each session from its first prompt and shows only that name as the terminal title.",
+  "keywords": [
+    "pi-package"
+  ],
+  "license": "MIT",
+  "author": "Abdiel Martinez",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Anb98/pi-auto-title.git"
+  },
+  "type": "module",
+  "files": [
+    "extensions"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
