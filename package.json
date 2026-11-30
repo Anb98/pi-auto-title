@@ -1,6 +1,6 @@
 {
   "name": "@anb98/pi-auto-title",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Pi extension that names each session from its first prompt and shows only that name as the terminal title.",
   "keywords": [
     "pi-package"
