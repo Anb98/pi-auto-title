@@ -25,6 +25,7 @@ function setup({ reply = "Short title", find = findRegistered, complete, mode = 
   const names: string[] = []
   const titles: string[] = []
   const usedModels: unknown[] = []
+  const usedOptions: unknown[] = []
   const notices: string[] = []
   const pi = {
     on: (event: string, handler: Function) => handlers.set(event, handler),
@@ -43,8 +44,9 @@ function setup({ reply = "Short title", find = findRegistered, complete, mode = 
     ui: { setTitle: (t: string) => titles.push(t), notify: (msg: string) => notices.push(msg) },
     modelRegistry: {
       find,
-      complete: async (model: unknown) => {
+      complete: async (model: unknown, _context: unknown, options: unknown) => {
         usedModels.push(model)
+        usedOptions.push(options)
         return complete ? complete() : textReply(reply)
       },
     },
@@ -59,7 +61,7 @@ function setup({ reply = "Short title", find = findRegistered, complete, mode = 
     await emit("input", { text, source })
     await new Promise((resolve) => setImmediate(resolve))
   }
-  return { pi, emit, send, names, titles, usedModels, notices }
+  return { pi, emit, send, names, titles, usedModels, usedOptions, notices }
 }
 
 beforeEach(() => {
@@ -74,6 +76,12 @@ test("names the session from the first prompt, then replaces it with the summary
   const s = setup({ reply: '"Alertas de temperatura RAID5."' })
   await s.send("quiero configurar   alertas\nde temperatura")
   assert.deepEqual(s.names, ["quiero configurar alertas", "Alertas de temperatura RAID5"])
+})
+
+test("asks for a one-off call so session-backed providers keep the summary out of the session", async () => {
+  const s = setup()
+  await s.send("hello")
+  assert.deepEqual(s.usedOptions, [{ cacheRetention: "none" }])
 })
 
 test("clips long names to 50 characters", async () => {

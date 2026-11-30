@@ -4,6 +4,7 @@ const MAX_NAME_LENGTH = 50
 const MAX_PROMPT_CHARS = 2000
 const MODEL_ENV = "PI_AUTO_TITLE_MODEL"
 const TITLE_RETRIES_AFTER_STARTUP_MS = [1000, 3000, 8000]
+const ONE_OFF_CALL = { cacheRetention: "none" } as const
 const SUMMARY_PROMPT =
   "Write a 3-6 word title for a coding session that starts with the user's message. " +
   "Use the message's language. Reply with the title only: no quotes, no trailing period."
@@ -31,7 +32,7 @@ async function summarize(ctx: ExtensionContext, text: string): Promise<string | 
   const reply = await ctx.modelRegistry.complete(model, {
     systemPrompt: SUMMARY_PROMPT,
     messages: [{ role: "user", content: text.slice(0, MAX_PROMPT_CHARS), timestamp: Date.now() }],
-  })
+  }, ONE_OFF_CALL)
   if (reply.stopReason === "error") return
   const replyText = reply.content.flatMap((c) => (c.type === "text" ? [c.text] : [])).join("")
   const title = stripWrappingMarksAndPeriod(firstLineOf(replyText.trim())).trim()
